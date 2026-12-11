@@ -1,16 +1,16 @@
-export function Footer() {
-  const currentYear = new Date().getFullYear();
+import { ArrowUpRight, Network } from "lucide-react";
+import Link from "next/link";
 
+export function Footer() {
   return (
-    <footer className="my-20 px-20 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-slate-500 text-sm">
-      <p>© {currentYear} Agbam Kingsley Emeka. All rights reserved.</p>
-      <div className="flex gap-8">
-        <a className="hover:text-white transition-colors" href="#">
-          Privacy Policy
-        </a>
-        <a className="hover:text-white transition-colors" href="#">
-          Terms of Service
-        </a>
+    <footer className="site-footer">
+      <div className="site-shell footer-inner">
+        <Link className="brand" href="/"><span className="brand-mark"><Network size={18} /></span> Kingsley<span className="brand-surname">Agbam</span><span className="brand-dot">.</span></Link>
+        <p>Lagos, Nigeria <span aria-hidden="true">·</span> © {new Date().getFullYear()} Agbam Kingsley Emeka</p>
+        <div className="footer-links">
+          <a href="https://github.com/Kingsley-codes">GitHub <ArrowUpRight size={14} /></a>
+          <a href="https://www.linkedin.com/in/kingsley-agbam">LinkedIn <ArrowUpRight size={14} /></a>
+        </div>
       </div>
     </footer>
   );

@@ -1,20 +1,15 @@
-import { MdPersonSearch } from "react-icons/md";
-
 export default function BioSection() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 mb-20 md:mb-32 items-start">
-      <div className="md:col-span-4 md:sticky md:top-24">
-        <h2 className="text-2xl md:text-2xl font-bold text-gray-300 mb-4 flex items-center gap-2">
-          <MdPersonSearch className="text-primary text-xl" />
-          My Journey
-        </h2>
-        <div className="h-1 w-32 md:w-42 bg-primary mb-6" />
+    <div className="bio-section">
+      <div className="bio-intro">
+        <h2>My journey.</h2>
+
         <p className="text-slate-400 leading-relaxed text-sm md:text-sm">
           Based in Nigeria, building for the world. My philosophy is simple —
           write clean, purposeful code that solves real human problems.
         </p>
       </div>
-      <div className="md:col-span-8 space-y-5 md:space-y-6 text-slate-300">
+      <div className="bio-copy">
         <p className="text-base md:text-lg leading-relaxed md:leading-normal">
           My journey into tech didn&apos;t start at a desk — it started in a
           classroom. After completing my studies, my first role was as a{" "}

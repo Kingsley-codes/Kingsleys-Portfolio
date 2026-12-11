@@ -1,20 +1,24 @@
+import type { Metadata } from "next";
 import ContactForm from "@/components/contactPage/ContactForm";
 import ContactInfo from "@/components/contactPage/ContactInfo";
 import SocialLinks from "@/components/contactPage/SocialLinks";
-import VisualAccent from "@/components/contactPage/VisualAccent";
+
+export const metadata: Metadata = { title: "Contact" };
 
 export default function ContactPage() {
   return (
-    <main className="flex-1 flex flex-col items-center mt-10 justify-center py-8 md:py-18 px-4 md:px-6">
-      <div className="max-w-[1100px] w-full grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
+    <main id="main-content" className="site-shell inner-page">
+      <header className="page-heading">
+        <p className="eyebrow"><span /> Contact</p>
+        <h1>Let&apos;s build something.</h1>
+        <p>Tell me about your project, the role you&apos;re hiring for, or what you&apos;d like to work on together.</p>
+      </header>
+      <div className="contact-grid">
         <ContactForm />
-
-        {/* Right Column: Info & Socials */}
-        <div className="lg:col-span-5 flex flex-col gap-8 md:gap-10 lg:pl-8 py-4">
+        <aside className="contact-aside" aria-label="Contact details and social links">
           <ContactInfo />
           <SocialLinks />
-          <VisualAccent />
-        </div>
+        </aside>
       </div>
     </main>
   );

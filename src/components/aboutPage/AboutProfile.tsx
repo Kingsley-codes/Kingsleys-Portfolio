@@ -1,50 +1,21 @@
-interface AboutProfileProps {
-  name?: string;
-  title?: string;
-  description?: string;
-  imageUrl?: string;
-}
+import Image from "next/image";
+import { ArrowUpRight, MapPin } from "lucide-react";
 
-export default function AboutProfile({
-  name = "Agbam Kingsley Emeka",
-  title = "Architecting the Modern Web",
-  description = "Full-stack web developer specializing in high-performance applications with React, Next.js, and Node.js. I transform complex problems into elegant, scalable digital experiences.",
-  imageUrl = "https://res.cloudinary.com/dbeyl29fl/image/upload/v1769604748/k5yzbaza1zee88mgquab.jpg",
-}: AboutProfileProps) {
+export default function AboutProfile() {
   return (
-    <section className="flex flex-col items-center text-center px-4 sm:px-6 mt-16 sm:mt-20 mb-20 sm:mb-24">
-      {/* Avatar */}
-      <div className="relative group">
-        <div className="absolute -inset-1 bg-primary/20 rounded-full blur opacity-30 group-hover:opacity-50 transition duration-700" />
-        <div
-          className="relative bg-center bg-no-repeat bg-cover rounded-full 
-                     h-28 w-28 sm:h-36 sm:w-36 md:h-40 md:w-40
-                     border-2 border-primary/50"
-          style={{ backgroundImage: `url("${imageUrl}")` }}
-          aria-label="Professional headshot of Agbam Kingsley Emeka smiling"
-        />
+    <header className="about-profile">
+      <div className="page-heading">
+        <p className="eyebrow"><span /> About me</p>
+        <h1>Agbam Kingsley Emeka.</h1>
+        <p>Full-stack engineer with a focus on backend systems, from payments and webhooks to the APIs behind web products.</p>
+        <div className="hero-actions">
+          <a className="button button-outline" href="/Agbam_Kingsley_Resume.pdf">View résumé <ArrowUpRight size={17} /></a>
+          <span className="hero-location"><MapPin size={16} /> Lagos, Nigeria</span>
+        </div>
       </div>
-
-      {/* Name */}
-      <h1
-        className="mt-6 sm:mt-8 text-3xl md:pb-3 sm:text-4xl md:text-6xl font-bold tracking-tight
-                     bg-clip-text text-transparent bg-gradient-to-b from-white to-white/60"
-      >
-        {name}
-      </h1>
-
-      {/* Title */}
-      <p className="mt-3 sm:mt-4 text-base sm:text-lg md:text-xl text-primary font-medium">
-        {title}
-      </p>
-
-      {/* Description */}
-      <p
-        className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg 
-                    text-slate-400 max-w-prose leading-relaxed"
-      >
-        {description}
-      </p>
-    </section>
+      <div className="profile-photo">
+        <Image src="https://res.cloudinary.com/dbeyl29fl/image/upload/v1769604748/k5yzbaza1zee88mgquab.jpg" alt="Agbam Kingsley Emeka" fill sizes="(max-width: 640px) 100vw, 340px" priority />
+      </div>
+    </header>
   );
 }

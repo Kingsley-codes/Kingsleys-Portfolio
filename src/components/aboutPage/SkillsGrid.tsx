@@ -1,156 +1,31 @@
-import { BsFillGridFill } from "react-icons/bs";
-import { IoLayers } from "react-icons/io5";
-import { ReactNode } from "react";
-import { FaDatabase, FaUsers, FaGlobeAfrica } from "react-icons/fa";
+import { Database, Monitor, Server, UsersRound } from "lucide-react";
 
-interface SkillTag {
-  name: string;
-}
-
-interface SkillCard {
-  title: string;
-  description: string;
-  icon: ReactNode;
-  tags?: SkillTag[];
-  isPrimary?: boolean;
-}
-
-const coreTechTags: SkillTag[] = [
-  { name: "Next.js" },
-  { name: "React 18" },
-  { name: "TypeScript" },
-  { name: "Tailwind CSS" },
-  { name: "MongoDB" },
-  { name: "Express.js" },
-  { name: "Node.js" },
-];
-
-const skillCards: SkillCard[] = [
-  {
-    title: "Core Tech Stack",
-    description:
-      "Specializing in the modern React ecosystem for performance and developer experience.",
-    icon: <IoLayers className="w-6 h-6" />,
-    tags: coreTechTags,
-  },
-  {
-    title: "Backend & Infrastructure",
-    description: "Node.js, Express, Docker, AWS S3",
-    icon: <FaDatabase />,
-  },
-  {
-    title: "Team Lead",
-    description: "Experienced in Agile, mentoring, and code reviews.",
-    icon: <FaUsers />,
-  },
-  {
-    title: "Currently in",
-    description: "Lagos, Nigeria",
-    icon: <FaGlobeAfrica />,
-    isPrimary: true,
-  },
+const layers = [
+  { title: "Interface", icon: Monitor, tools: ["Next.js", "React", "TypeScript", "Tailwind CSS"], description: "Accessible interfaces and responsive layouts." },
+  { title: "Application", icon: Server, tools: ["Node.js", "Express.js"], description: "APIs, payment flows, and background jobs." },
+  { title: "Data & infrastructure", icon: Database, tools: ["MongoDB", "Docker", "AWS S3"], description: "Data models, containerized services, and object storage." },
 ];
 
 export default function SkillsGrid() {
   return (
-    <section className="mb-24">
-      {/* SECTION TITLE */}
-      <h2 className="text-3xl text-gray-300 font-bold mb-12 flex items-center gap-3">
-        <BsFillGridFill className="text-primary" />
-        Core Competencies
-      </h2>
-
-      {/* OUTER FLEX CONTAINER */}
-      <div className="flex flex-col md:flex-row gap-4">
-        {/* LEFT — BIG CARD */}
-        <SkillCardUI
-          card={skillCards[0]}
-          className="md:w-1/2 bg-gradient-to-br from-card-dark to-primary/10"
-        />
-
-        {/* RIGHT — STACKED */}
-        <div className="flex flex-col gap-4 md:w-1/2">
-          {/* TOP RIGHT */}
-          <SkillCardUI card={skillCards[1]} />
-
-          {/* BOTTOM RIGHT — FLEX ROW */}
-          <div className="flex flex-col sm:flex-row gap-4">
-            <SkillCardUI card={skillCards[2]} className="flex-1" />
-            <SkillCardUI card={skillCards[3]} isPrimary className="flex-1" />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*                                CARD UI                                     */
-/* -------------------------------------------------------------------------- */
-
-function SkillCardUI({
-  card,
-  className = "",
-  isPrimary = false,
-}: {
-  card: SkillCard;
-  className?: string;
-  isPrimary?: boolean;
-}) {
-  return (
-    <div
-      className={`
-        ${isPrimary ? "bg-primary text-white" : "bg-card-dark"}
-        p-6 rounded-xl border border-white/5
-        flex flex-col justify-between
-        glow-hover min-h-[160px]
-        ${className}
-      `}
-    >
-      {/* TOP */}
-      <div>
-        <span
-          className={`material-symbols-outlined mb-4 ${
-            isPrimary ? "" : "text-primary"
-          }`}
-        >
-          {card.icon}
-        </span>
-
-        <h3 className="text-xl text-gray-300 font-bold mb-2">{card.title}</h3>
-
-        <p
-          className={`mb-6 text-sm ${
-            isPrimary ? "text-white/80" : "text-slate-400"
-          }`}
-        >
-          {card.description}
-        </p>
-      </div>
-
-      {/* TAGS */}
-      {card.tags && (
-        <div className="flex text-gray-300 flex-wrap gap-2">
-          {card.tags.map((tag) => (
-            <span
-              key={tag.name}
-              className="px-3 py-1 bg-white/5 rounded-full text-xs font-medium border border-white/10"
-            >
-              {tag.name}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* PRIMARY FOOTER */}
-      {isPrimary && (
+    <section id="skills" className="skills-section">
+      <div className="section-heading">
         <div>
-          <p className="text-xs opacity-80 uppercase tracking-widest font-bold">
-            Currently in
-          </p>
-          <p className="text-lg font-bold">{card.description}</p>
+          <p className="eyebrow"><span /> Skills</p>
+          <h2>How my stack fits together.</h2>
         </div>
-      )}
-    </div>
+      </div>
+      <ol className="skill-graph">
+        {layers.map(({ title, icon: Icon, tools, description }) => (
+          <li key={title} className="skill-node">
+            <span className="trace-node-icon"><Icon size={22} /></span>
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <ul className="tech-tags">{tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <p className="skills-team"><UsersRound size={18} /> I also lead teams, mentor developers, and review code.</p>
+    </section>
   );
 }

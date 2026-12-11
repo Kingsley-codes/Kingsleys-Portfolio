@@ -1,96 +1,87 @@
-import { projects } from "@/data/projects";
-import { notFound } from "next/navigation";
-
-import ChallengeSection from "@/components/singleProjectPage/ChallengeSection";
-import ResultsSection from "@/components/singleProjectPage/ResultsSection";
-import { FiChevronRight } from "react-icons/fi";
-import { FaRocket, FaCode } from "react-icons/fa";
-import FloatingCTA from "@/components/singleProjectPage/FloatingCTA";
-import Hero from "@/components/singleProjectPage/Hero";
-import SolutionSection from "@/components/singleProjectPage/SolutionSection";
-import ProjectSidebar from "@/components/singleProjectPage/ProjectSidebar";
-import TechnicalSection from "@/components/singleProjectPage/TechnicalSection";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowUpRight, Database, Monitor, Server } from "lucide-react";
+import { projects } from "@/data/projects";
 
-type PageProps = {
-  params: Promise<{
-    name: string;
-  }>;
-};
+type PageProps = { params: Promise<{ name: string }> };
 
 export function generateStaticParams() {
-  return projects.map((project) => ({
-    name: project.name,
-  }));
+  return projects.map(({ name }) => ({ name }));
+}
+
+async function getProject(params: PageProps["params"]) {
+  const { name } = await params;
+  const project = projects.find((item) => item.name === name);
+  if (!project) notFound();
+  return project;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const project = await getProject(params);
+  return { title: project.title, description: project.subtitle };
 }
 
 export default async function ProjectPage({ params }: PageProps) {
-  const { name } = await params;
-
-  const project = projects.find((p) => p.name === name);
-
-  if (!project) {
-    notFound();
-  }
-
-  const links = {
-    live: project.links?.live ?? null,
-    source: project.links?.source ?? null,
-  };
+  const project = await getProject(params);
+  const [frontend, api, database, ...integrations] = project.techStack;
+  const layers = [
+    { title: "Interface", tech: frontend, icon: Monitor },
+    { title: "API", tech: api, icon: Server },
+    { title: "Database", tech: database, icon: Database },
+  ];
 
   return (
-    <>
-      <main className="pt-20">
-        <Hero project={project} />
-
-        {/* Mobile Project Links */}
-        <div className="max-w-5xl mx-auto px-6 py-8 flex gap-4 md:hidden">
-          <a
-            href={project.links.live}
-            className="flex-1 bg-primary text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2"
-          >
-            <FaRocket /> Live Site
-          </a>
-          {links.source && (
-            <a
-              href={project.links.source}
-              className="flex-1 bg-surface-dark border border-white/10 text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2"
-            >
-              <FaCode /> Source
-            </a>
-          )}
+    <main className="site-shell inner-page case-page" id="main-content">
+      <Link href="/projects" className="text-link case-back"><ArrowLeft size={16} /> All projects</Link>
+      <header className="page-heading">
+        <p className="eyebrow"><span /> Case study</p>
+        <h1>{project.title}.</h1>
+        <p>{project.subtitle}</p>
+        <div className="hero-actions">
+          {project.links.live && <a className="button button-primary" href={project.links.live}>Visit live site <ArrowUpRight size={17} /></a>}
+          {project.links.source && <a className="button button-outline" href={project.links.source}>Source code <ArrowUpRight size={17} /></a>}
         </div>
-
-        {/* Content Container */}
-        <div className="max-w-5xl mx-auto px-6 pb-32">
-          {/* Breadcrumbs */}
-          <div className="flex items-center text-slate-400 gap-2 py-10 text-sm">
-            <Link
-              className="hover:text-second-primary transition-colors"
-              href="/projects"
-            >
-              Projects
-            </Link>
-            <FiChevronRight className="text-xs" />
-            <span className="text-slate-300">{project.title} Case Study</span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-            {/* Main Content Column */}
-            <div className="lg:col-span-8 space-y-24">
-              <ChallengeSection data={project.challenge} />
-              <SolutionSection data={project.solution} />
-              <TechnicalSection />
-              <ResultsSection data={project.results} />
-            </div>
-
-            {/* Sidebar Desktop Actions */}
-            <ProjectSidebar meta={project.meta} links={project.links} />
-          </div>
-        </div>
-      </main>
-
-      <FloatingCTA links={links} />
-    </>
+      </header>
+      <div className="case-image">
+        <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1240px) 100vw, 1200px" priority />
+      </div>
+      <dl className="case-meta">
+        <div><dt>Role</dt><dd>{project.meta.role}</dd></div>
+        <div><dt>Duration</dt><dd>{project.meta.duration}</dd></div>
+        <div><dt>Team</dt><dd>{project.meta.team}</dd></div>
+      </dl>
+      <section className="section-space case-architecture">
+        <div className="section-heading"><div><p className="eyebrow"><span /> Architecture</p><h2>How it&apos;s built.</h2></div></div>
+        <ol className="skill-graph">
+          {layers.map(({ title, tech, icon: Icon }) => (
+            <li className="skill-node" key={title}>
+              <span className="trace-node-icon"><Icon size={21} /></span>
+              <h3>{title}</h3>
+              <p>{tech}</p>
+            </li>
+          ))}
+        </ol>
+        {integrations.length > 0 && <div className="case-integrations"><h3>Integrations</h3><ul className="tech-tags">{integrations.map((tech) => <li key={tech}>{tech}</li>)}</ul></div>}
+      </section>
+      <div className="case-narrative section-space">
+        <section>
+          <h2>The challenge</h2>
+          <ul>{project.challenge.map((challenge) => <li key={challenge}>{challenge}</li>)}</ul>
+        </section>
+        <section>
+          <h2>The solution</h2>
+          <p>{project.solution.description}</p>
+          <ul>{project.solution.strategies.map((strategy) => <li key={strategy}>{strategy}</li>)}</ul>
+        </section>
+      </div>
+      <section className="section-space">
+        <div className="section-heading"><h2>Results.</h2></div>
+        <dl className="case-results">
+          {project.results.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </section>
+    </main>
   );
 }

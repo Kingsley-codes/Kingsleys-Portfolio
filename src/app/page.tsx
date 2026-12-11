@@ -1,21 +1,22 @@
-"use client";
-
 import HeroSection from "@/components/homepage/HeroSection";
-import TechStack from "@/components/homepage/TechStack";
 import ProjectsSection from "@/components/homepage/ProjectsSection";
-import ContactSection from "@/components/homepage/ContactSection";
-import AboutSection from "@/components/homepage/AboutSection";
-import StatsSection from "@/components/homepage/StatsSection";
+import SkillsGrid from "@/components/aboutPage/SkillsGrid";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main id="main-content">
       <HeroSection />
-      <AboutSection />
-      <StatsSection />
-      <TechStack />
       <ProjectsSection />
-      <ContactSection />
+      <div className="site-shell section-space"><SkillsGrid /></div>
+      <section className="site-shell section-space home-contact">
+        <div>
+          <p className="eyebrow"><span /> Contact</p>
+          <h2>Let&apos;s build something.</h2>
+        </div>
+        <Link className="button button-primary" href="/contact">Get in touch <ArrowUpRight size={18} /></Link>
+      </section>
     </main>
   );
 }
