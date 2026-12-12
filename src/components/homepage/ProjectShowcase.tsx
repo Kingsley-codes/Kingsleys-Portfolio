@@ -1,99 +1,130 @@
 "use client";
 
-import { ArrowUpRight, GitBranch } from "lucide-react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MoveHorizontal } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type PointerEvent, type RefObject } from "react";
 import type { Project } from "@/data/projects";
 
-type SceneProps = {
-  project: Project;
-  index: number;
-  count: number;
-  progress: MotionValue<number>;
-  pinned: boolean;
-  active: boolean;
-};
-
-function ProjectScene({ project, index, count, progress, pinned, active }: SceneProps) {
-  const start = index / count;
-  const end = (index + 1) / count;
-  const blend = 0.19 / count;
-  const stops = [start - blend, start + blend, end - blend, end + blend];
-  const first = index === 0;
-  const last = index === count - 1;
-  const opacity = useTransform(progress, stops, [first ? 1 : 0, 1, 1, last ? 1 : 0]);
-  const imageX = useTransform(progress, stops, [first ? "0%" : "98%", "0%", "0%", last ? "0%" : "-88%"]);
-  const imageScale = useTransform(progress, stops, [first ? 1 : 0.8, 1, 1, last ? 1 : 0.85]);
-  const imageRotation = useTransform(progress, stops, [first ? 0 : 9, 0, 0, last ? 0 : -7]);
-  const copyStops = [start, start + blend, end - blend, end];
-  const copyY = useTransform(progress, copyStops, [first ? 0 : 22, 0, 0, last ? 0 : -18]);
-  const copyOpacity = useTransform(progress, copyStops, [first ? 1 : 0.82, 1, 1, last ? 1 : 0.82]);
-  const inactive = pinned && !active;
+function ProjectScene({ project, track }: { project: Project; track: RefObject<HTMLDivElement | null> }) {
+  const scene = useRef<HTMLElement>(null);
+  const { scrollXProgress } = useScroll({ container: track, target: scene, axis: "x", offset: ["start end", "end start"] });
+  const x = useTransform(scrollXProgress, [0, 0.5, 1], ["15%", "0%", "-15%"]);
+  const rotate = useTransform(scrollXProgress, [0, 0.5, 1], [9, 0, -9]);
+  const scale = useTransform(scrollXProgress, [0, 0.5, 1], [0.88, 1, 0.88]);
 
   return (
-    <article className="showcase-scene" inert={inactive} aria-hidden={inactive || undefined}>
-      <motion.div className="showcase-copy" style={pinned ? { y: copyY, opacity: copyOpacity } : undefined}>
+    <article className="showcase-scene" ref={scene}>
+      <div className="showcase-copy">
         <ul className="tech-tags">{project.techStack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <h3>{project.title}</h3>
         <p>{project.subtitle}</p>
         <Link className="text-link" href={`/projects/${project.name}`} aria-label={`Read ${project.title} case study`}>Read case study <ArrowUpRight size={16} /></Link>
-      </motion.div>
+      </div>
       <div className="showcase-media">
-        <motion.div className="showcase-frame" style={pinned ? { x: imageX, scale: imageScale, rotate: imageRotation, opacity } : undefined}>
-          <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 735px) 100vw, 760px" />
+        <motion.div className="showcase-frame" style={{ x, rotate, scale }}>
+          <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 735px) 100vw, 760px" draggable={false} />
         </motion.div>
       </div>
     </article>
   );
 }
 
+type Drag = { pointer: number; startX: number; startScroll: number; startIndex: number; moved: boolean };
+
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState(false);
+  const drag = useRef<Drag | null>(null);
   const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 620px) and (min-width: 365px)");
-    const update = () => setPinned(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    const index = Math.min(projects.length - 1, Math.floor(progress * projects.length));
-    setActive(index);
-  });
+  const { scrollXProgress } = useScroll({ container: track, axis: "x" });
 
   function selectProject(index: number) {
-    if (!track.current) return;
-    const start = track.current.getBoundingClientRect().top + window.scrollY;
-    const travel = track.current.offsetHeight - window.innerHeight;
-    const progress = (index + 0.5) / projects.length;
-    window.scrollTo({ top: start + travel * progress, behavior: "smooth" });
+    const element = track.current;
+    if (!element) return;
+    const selected = Math.max(0, Math.min(projects.length - 1, index));
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollTo({ left: selected * element.clientWidth, behavior: reduced ? "instant" : "smooth" });
+  }
+
+  function beginDrag(event: PointerEvent<HTMLDivElement>) {
+    const target = event.target;
+    if (event.pointerType !== "mouse" || event.button !== 0 || !(target instanceof Element) || !target.closest(".showcase-media")) return;
+    const element = event.currentTarget;
+    drag.current = {
+      pointer: event.pointerId,
+      startX: event.clientX,
+      startScroll: element.scrollLeft,
+      startIndex: Math.round(element.scrollLeft / element.clientWidth),
+      moved: false,
+    };
+    element.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const current = drag.current;
+    if (current?.pointer !== event.pointerId) return;
+    const distance = current.startX - event.clientX;
+    if (!current.moved && Math.abs(distance) < 6) return;
+    current.moved = true;
+    const element = event.currentTarget;
+    element.dataset.dragging = "true";
+    element.scrollLeft = current.startScroll + distance;
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    const current = drag.current;
+    if (current?.pointer !== event.pointerId) return;
+    drag.current = null;
+    const element = event.currentTarget;
+    const distance = current.startX - event.clientX;
+    const nearest = Math.round(element.scrollLeft / element.clientWidth);
+    delete element.dataset.dragging;
+    if (current.moved) selectProject(Math.abs(distance) >= 55 && nearest === current.startIndex ? nearest + Math.sign(distance) : nearest);
   }
 
   return (
-    <div className="showcase-track" data-pinned={pinned} ref={track} style={{ "--scene-count": projects.length } as CSSProperties}>
-      <div className="showcase-stage">
-        <div className="showcase-controls">
-          <p><GitBranch size={16} /> Featured projects</p>
-          <div role="group" aria-label="Jump to a featured project">
-            {projects.map(({ name, title }, index) => (
-              <button key={name} type="button" aria-pressed={active === index} onClick={() => selectProject(index)}>{title}</button>
-            ))}
-          </div>
-        </div>
-        <div className="showcase-scenes">
-          {projects.map((project, index) => (
-            <ProjectScene key={project.name} project={project} index={index} count={projects.length} progress={scrollYProgress} pinned={pinned} active={active === index} />
+    <div className="showcase-stage">
+      <div className="showcase-controls">
+        <p id="showcase-help"><MoveHorizontal size={17} /> Swipe or drag to explore</p>
+        <div className="showcase-projects" role="group" aria-label="Jump to a featured project">
+          {projects.map(({ name, title }, index) => (
+            <button key={name} type="button" aria-pressed={active === index} onClick={() => selectProject(index)}>{title}</button>
           ))}
         </div>
-        <div className="showcase-progress" aria-hidden="true"><motion.div style={{ scaleX: scrollYProgress }} /></div>
+        <div className="showcase-arrows">
+          <button type="button" aria-label="Previous project" aria-disabled={active === 0} onClick={() => selectProject(active - 1)}><ArrowLeft size={17} /></button>
+          <button type="button" aria-label="Next project" aria-disabled={active === projects.length - 1} onClick={() => selectProject(active + 1)}><ArrowRight size={17} /></button>
+        </div>
       </div>
+      <div
+        className="showcase-scenes"
+        ref={track}
+        tabIndex={0}
+        role="region"
+        aria-label="Featured projects"
+        aria-describedby="showcase-help"
+        onScroll={(event) => {
+          const element = event.currentTarget;
+          setActive(Math.max(0, Math.min(projects.length - 1, Math.round(element.scrollLeft / element.clientWidth))));
+        }}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const destinations: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: projects.length - 1 };
+          if (event.key in destinations) {
+            event.preventDefault();
+            selectProject(destinations[event.key]);
+          }
+        }}
+        onPointerDown={beginDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+      >
+        {projects.map((project) => <ProjectScene key={project.name} project={project} track={track} />)}
+      </div>
+      <div className="showcase-progress" aria-hidden="true"><motion.div style={{ scaleX: scrollXProgress }} /></div>
     </div>
   );
 }

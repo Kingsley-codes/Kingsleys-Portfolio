@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ArrowUpRight, MapPin } from "lucide-react";
+import ScrollReveal from "@/components/ScrollReveal";
 
 export default function AboutProfile() {
   return (
@@ -13,9 +14,11 @@ export default function AboutProfile() {
           <span className="hero-location"><MapPin size={16} /> Lagos, Nigeria</span>
         </div>
       </div>
-      <div className="profile-photo">
-        <Image src="https://res.cloudinary.com/dbeyl29fl/image/upload/v1769604748/k5yzbaza1zee88mgquab.jpg" alt="Agbam Kingsley Emeka" fill sizes="(max-width: 640px) 100vw, 340px" priority />
-      </div>
+      <ScrollReveal effect="roll" direction="right" enter>
+        <div className="profile-photo">
+          <Image src="https://res.cloudinary.com/dbeyl29fl/image/upload/v1769604748/k5yzbaza1zee88mgquab.jpg" alt="Agbam Kingsley Emeka" fill sizes="(max-width: 640px) 100vw, 340px" priority />
+        </div>
+      </ScrollReveal>
     </header>
   );
 }

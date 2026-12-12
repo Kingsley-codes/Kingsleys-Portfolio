@@ -57,8 +57,8 @@ export default function Timeline() {
     <section className="timeline" aria-labelledby="timeline-title">
       <h2 id="timeline-title">Career milestones.</h2>
       <ol>
-        {milestones.map(({ year, title, company, description }) => (
-          <ScrollReveal as="li" key={company} className="timeline-entry" direction="right">
+        {milestones.map(({ year, title, company, description }, index) => (
+          <ScrollReveal as="li" key={company} className="timeline-entry" effect={index % 2 === 0 ? "bounce" : "roll"} direction={index % 2 === 0 ? "up" : "right"}>
             <p className="timeline-time">{year}</p>
             <div>
               <h3>{title} · {company}</h3>

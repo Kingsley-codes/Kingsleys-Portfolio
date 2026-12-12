@@ -47,6 +47,9 @@ const scenarios = [
 ];
 
 const path = [0, 1, 2, 1, 0];
+const readingTime = 1500;
+const signalTime = 850;
+const stageTime = readingTime + signalTime;
 
 export default function RequestTrace() {
   const [scenarioIndex, setScenarioIndex] = useState(0);
@@ -64,7 +67,7 @@ export default function RequestTrace() {
     const timer = window.setTimeout(() => {
       setStep(step + 1);
       if (step + 1 === path.length - 1) setPlaying(false);
-    }, 720);
+    }, stageTime);
     return () => window.clearTimeout(timer);
   }, [playing, step]);
 
@@ -78,23 +81,26 @@ export default function RequestTrace() {
   }
 
   return (
-    <section className="trace-panel" aria-labelledby="trace-title">
+    <section className="trace-panel" aria-labelledby="trace-title" style={{ "--trace-pause": `${readingTime}ms`, "--trace-travel": `${signalTime}ms` } as CSSProperties}>
       <header className="trace-header">
         <h2 id="trace-title"><Activity size={17} /> Request trace</h2>
         <span className="trace-status"><span /> Interactive demo</span>
       </header>
+      <p className="trace-instructions" id="trace-instructions"><strong>Try it:</strong> Pick a request and press <strong>Run trace</strong>. Select any node to inspect it.</p>
       <div className="trace-toolbar">
-        <label htmlFor="trace-scenario">Request</label>
-        <select id="trace-scenario" value={scenarioIndex} onChange={(event) => {
-          setPlaying(false);
-          setScenarioIndex(Number(event.target.value));
-          setStep(0);
-        }}>
-          {scenarios.map(({ route }, index) => <option key={route} value={index}>{route}</option>)}
-        </select>
-        <span className="trace-counter" aria-hidden="true">{step + 1} / {path.length}</span>
+        <div className="trace-scenario">
+          <label htmlFor="trace-scenario">Request</label>
+          <select id="trace-scenario" value={scenarioIndex} onChange={(event) => {
+            setPlaying(false);
+            setScenarioIndex(Number(event.target.value));
+            setStep(0);
+          }}>
+            {scenarios.map(({ route }, index) => <option key={route} value={index}>{route}</option>)}
+          </select>
+        </div>
+        <button type="button" className="trace-play" aria-describedby="trace-instructions" disabled={playing} onClick={runTrace}><Play size={15} />{playing ? "Tracing…" : "Run trace"}</button>
       </div>
-      <div className="trace-board" data-stage={selected} data-step={step} data-playing={playing} onPointerMove={(event) => {
+      <div className="trace-board" data-step={step} data-playing={playing} onPointerMove={(event) => {
         if (event.pointerType !== "mouse") return;
         const { left, top } = event.currentTarget.getBoundingClientRect();
         cursorX.set(event.clientX - left);
@@ -105,8 +111,10 @@ export default function RequestTrace() {
           <i className="circuit-top" /><i className="circuit-right" /><i className="circuit-bottom" />
           <i className="circuit-left" /><i className="circuit-upper-right" />
         </div>
-        <div className="trace-wire trace-wire-first" aria-hidden="true"><i /><b /><em /></div>
-        <div className="trace-wire trace-wire-second" aria-hidden="true"><i /><b /><em /></div>
+        <div className="trace-wire trace-wire-first" aria-hidden="true"><i /><b /></div>
+        <div className="trace-wire trace-wire-second" aria-hidden="true"><i /><b /></div>
+        <div className="trace-signal trace-signal-first" aria-hidden="true"><i /></div>
+        <div className="trace-signal trace-signal-second" aria-hidden="true"><i /></div>
         {stages.map(({ name, tech, icon: Icon }, index) => (
           <button className="trace-node" type="button" key={name} data-node={index} aria-pressed={selected === index} onClick={() => {
             setPlaying(false);
@@ -121,8 +129,8 @@ export default function RequestTrace() {
       </div>
       <div className="trace-progress" aria-hidden="true"><div style={{ "--trace-progress": (step + 1) / path.length } as CSSProperties} /></div>
       <div className="trace-footer">
-        <p aria-live="polite">{complete && <strong>{scenario.status} · </strong>}{scenario.steps[step]}</p>
-        <button type="button" className="trace-play" disabled={playing} onClick={runTrace}><Play size={14} />{playing ? "Tracing…" : "Run trace"}</button>
+        <p aria-live="polite" aria-atomic="true"><span className="trace-step-message" key={`${scenarioIndex}-${step}`}>{complete && <strong>{scenario.status} · </strong>}{scenario.steps[step]}</span></p>
+        <span className="trace-counter" aria-hidden="true">{step + 1} / {path.length}</span>
       </div>
     </section>
   );

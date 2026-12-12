@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: PageProps) {
           {project.links.source && <a className="button button-outline" href={project.links.source}>Source code <ArrowUpRight size={17} /></a>}
         </div>
       </header>
-      <ScrollReveal>
+      <ScrollReveal effect="tilt">
         <div className="case-image">
           <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1240px) 100vw, 1200px" priority />
         </div>
@@ -81,9 +81,11 @@ export default async function ProjectPage({ params }: PageProps) {
       </div>
       <section className="section-space">
         <div className="section-heading"><h2>Results.</h2></div>
-        <dl className="case-results">
-          {project.results.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-        </dl>
+        <ScrollReveal effect="bounce">
+          <dl className="case-results">
+            {project.results.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>
+        </ScrollReveal>
       </section>
     </main>
   );
