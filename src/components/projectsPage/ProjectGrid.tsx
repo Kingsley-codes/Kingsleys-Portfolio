@@ -25,7 +25,7 @@ export default function ProjectGrid() {
       {matches.length > 0 ? (
         <div className="project-grid">
           {matches.map((project, index) => (
-            <ScrollReveal key={project.name} order={index % 3}>
+            <ScrollReveal key={project.name} order={index % 3} distance={152} stagger={1.6}>
               <ProjectCard project={project} />
             </ScrollReveal>
           ))}
