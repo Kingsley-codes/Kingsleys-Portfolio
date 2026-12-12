@@ -28,13 +28,14 @@ export default function ScrollReveal({
   const drift = useTransform(scrollYProgress, range, [1, 1, 0, 0, -0.58]);
   const x = useTransform(drift, (value) => value * (direction === "left" ? -76 : direction === "right" ? 76 : 0));
   const y = useTransform(drift, (value) => value * (direction === "up" ? 61 : 19));
+  const style = { x, y, opacity: reveal, "--connection": connection };
   const Element = as === "li" ? "li" : "div";
 
   useEffect(() => setReady(true), []);
 
   return (
-    <Element ref={(node) => { anchor.current = node; }} className="reveal-anchor">
-      <motion.div className={`scroll-reveal ${className ?? ""}`} style={ready ? { x, y, opacity: reveal, "--connection": connection } : undefined}>
+    <Element ref={(node: HTMLElement | null) => { anchor.current = node; }} className="reveal-anchor">
+      <motion.div className={`scroll-reveal ${className ?? ""}`} style={ready ? style : undefined}>
         {children}
       </motion.div>
     </Element>

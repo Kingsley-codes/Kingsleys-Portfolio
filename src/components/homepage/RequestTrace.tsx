@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity, Database, Monitor, Play, Server } from "lucide-react";
+import { motion, useMotionTemplate, useSpring } from "motion/react";
 import { useEffect, useState, type CSSProperties } from "react";
 
 const stages = [
@@ -51,6 +52,9 @@ export default function RequestTrace() {
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const cursorX = useSpring(0, { stiffness: 210, damping: 26 });
+  const cursorY = useSpring(0, { stiffness: 210, damping: 26 });
+  const spotlight = useMotionTemplate`radial-gradient(145px circle at ${cursorX}px ${cursorY}px, #70f2ce28, transparent)`;
   const scenario = scenarios[scenarioIndex];
   const selected = path[step];
   const complete = step === path.length - 1;
@@ -90,7 +94,13 @@ export default function RequestTrace() {
         </select>
         <span className="trace-counter" aria-hidden="true">{step + 1} / {path.length}</span>
       </div>
-      <div className="trace-board" data-stage={selected} data-step={step} data-playing={playing}>
+      <div className="trace-board" data-stage={selected} data-step={step} data-playing={playing} onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        const { left, top } = event.currentTarget.getBoundingClientRect();
+        cursorX.set(event.clientX - left);
+        cursorY.set(event.clientY - top);
+      }}>
+        <motion.div className="trace-spotlight" style={{ backgroundImage: spotlight }} aria-hidden="true" />
         <div className="trace-circuit" aria-hidden="true">
           <i className="circuit-top" /><i className="circuit-right" /><i className="circuit-bottom" />
           <i className="circuit-left" /><i className="circuit-upper-right" />
