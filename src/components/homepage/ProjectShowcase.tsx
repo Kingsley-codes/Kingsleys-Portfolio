@@ -27,12 +27,14 @@ function ProjectScene({ project, index, count, progress, pinned, active }: Scene
   const imageX = useTransform(progress, stops, [first ? "0%" : "98%", "0%", "0%", last ? "0%" : "-88%"]);
   const imageScale = useTransform(progress, stops, [first ? 1 : 0.8, 1, 1, last ? 1 : 0.85]);
   const imageRotation = useTransform(progress, stops, [first ? 0 : 9, 0, 0, last ? 0 : -7]);
-  const copyY = useTransform(progress, stops, [first ? 0 : 66, 0, 0, last ? 0 : -55]);
+  const copyStops = [start, start + blend, end - blend, end];
+  const copyY = useTransform(progress, copyStops, [first ? 0 : 22, 0, 0, last ? 0 : -18]);
+  const copyOpacity = useTransform(progress, copyStops, [first ? 1 : 0.82, 1, 1, last ? 1 : 0.82]);
   const inactive = pinned && !active;
 
   return (
     <article className="showcase-scene" inert={inactive} aria-hidden={inactive || undefined}>
-      <motion.div className="showcase-copy" style={pinned ? { y: copyY, opacity } : undefined}>
+      <motion.div className="showcase-copy" style={pinned ? { y: copyY, opacity: copyOpacity } : undefined}>
         <ul className="tech-tags">{project.techStack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <h3>{project.title}</h3>
         <p>{project.subtitle}</p>

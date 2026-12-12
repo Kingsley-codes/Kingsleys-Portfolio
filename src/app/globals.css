@@ -341,7 +341,7 @@ main { overflow-x: clip; }
   box-shadow: 0 0 9px #70f2ce90;
 }
 
-.showcase-track { --sticky-top: 96px; }
+.showcase-track { --sticky-top: max(96px, calc(50svh - 235px)); }
 .showcase-controls, .showcase-progress { display: none; }
 .showcase-scenes { display: grid; gap: 15px; }
 .showcase-scene { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.55fr); align-items: center; gap: clamp(20px, 3vw, 48px); min-width: 0; }
@@ -361,7 +361,10 @@ main { overflow-x: clip; }
   box-shadow: 0 14px 32px #000a;
 }
 .showcase-frame img { object-fit: cover; object-position: top left; }
-.showcase-track[data-pinned="true"] { height: calc(var(--scene-count) * 66svh + 170px); }
+.showcase-track[data-pinned="true"] {
+  height: calc(var(--scene-count) * 66svh + 170px);
+  background: radial-gradient(ellipse at 65% 48%, #17372a65, transparent 58%);
+}
 .showcase-track[data-pinned="true"] .showcase-stage {
   position: sticky; top: var(--sticky-top); isolation: isolate;
   padding: clamp(12px, 2.1vw, 26px);
@@ -370,6 +373,7 @@ main { overflow-x: clip; }
   box-shadow: 0 16px 50px #0005;
 }
 .showcase-track[data-pinned="true"] .showcase-scene { grid-area: 1 / 1; }
+.showcase-scene[inert] .showcase-copy { visibility: hidden; }
 .showcase-track[data-pinned="true"] .showcase-media { grid-area: 1 / 2; background: transparent; border-color: transparent; }
 .showcase-track[data-pinned="true"] .showcase-scenes { overflow: clip; border-radius: 9px; }
 .showcase-track[data-pinned="true"] .showcase-scenes::before {
@@ -395,7 +399,7 @@ main { overflow-x: clip; }
   .site-scroll-progress { top: 62px; }
   .hero-motion-graph { transform: none !important; }
   .skill-graph-animated > li:not(:last-child) > .skill-node::after { top: 100%; left: 40px; width: 1px; height: 19px; transform: scaleY(var(--connection, 1)); transform-origin: top; }
-  .showcase-track { --sticky-top: 75px; }
+  .showcase-track { --sticky-top: max(75px, calc(50svh - 195px)); }
   .showcase-scene { grid-template-columns: 1fr; align-content: start; gap: 3px; }
   .showcase-track[data-pinned="true"] .showcase-controls { align-items: flex-start; flex-direction: column; gap: 7px; padding-bottom: 8px; }
   .showcase-controls button { min-height: 32px; padding: 5px 8px; }
