@@ -1,36 +1,75 @@
 "use client";
 
 import { Activity, Database, Monitor, Play, Server } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 const stages = [
-  { name: "Browser", tech: "Next.js · React", icon: Monitor, detail: "The interface sends a request and renders the response." },
-  { name: "API", tech: "Node.js · Express", icon: Server, detail: "The API validates the request and runs application logic." },
-  { name: "Database", tech: "MongoDB", icon: Database, detail: "The database reads or writes the records the API needs." },
+  { name: "Browser", tech: "Next.js · React", icon: Monitor },
+  { name: "API", tech: "Node.js · Express", icon: Server },
+  { name: "Database", tech: "MongoDB", icon: Database },
 ];
 
+const scenarios = [
+  {
+    route: "GET /services",
+    status: "200 OK",
+    steps: [
+      "The browser requests available services.",
+      "The API checks the filters and builds the query.",
+      "MongoDB finds the matching service listings.",
+      "The API formats and returns the matching listings.",
+      "The browser displays the service listings.",
+    ],
+  },
+  {
+    route: "POST /bookings",
+    status: "201 Created",
+    steps: [
+      "The browser submits a selected service and time slot.",
+      "The API validates the booking details.",
+      "MongoDB saves the booking record.",
+      "The API returns the new booking reference.",
+      "The browser shows the booking confirmation.",
+    ],
+  },
+  {
+    route: "POST /donations",
+    status: "201 Created",
+    steps: [
+      "The browser submits the donation amount and campaign.",
+      "The API validates the donation and prepares the payment.",
+      "MongoDB records the donation as pending.",
+      "The API returns the payment checkout link.",
+      "The browser can open checkout to complete the donation.",
+    ],
+  },
+];
+
+const path = [0, 1, 2, 1, 0];
+
 export default function RequestTrace() {
-  const [selected, setSelected] = useState(0);
+  const [scenarioIndex, setScenarioIndex] = useState(0);
+  const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const scenario = scenarios[scenarioIndex];
+  const selected = path[step];
+  const complete = step === path.length - 1;
 
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
-      if (selected === stages.length - 1) {
-        setPlaying(false);
-      } else {
-        setSelected(selected + 1);
-      }
-    }, 850);
+      setStep(step + 1);
+      if (step + 1 === path.length - 1) setPlaying(false);
+    }, 720);
     return () => window.clearTimeout(timer);
-  }, [playing, selected]);
+  }, [playing, step]);
 
   function runTrace() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setSelected((current) => (current + 1) % stages.length);
+      setStep((current) => (current + 1) % path.length);
       return;
     }
-    setSelected(0);
+    setStep(0);
     setPlaying(true);
   }
 
@@ -40,7 +79,18 @@ export default function RequestTrace() {
         <h2 id="trace-title"><Activity size={17} /> Request trace</h2>
         <span className="trace-status"><span /> Interactive demo</span>
       </header>
-      <div className="trace-board" data-stage={selected} data-playing={playing}>
+      <div className="trace-toolbar">
+        <label htmlFor="trace-scenario">Request</label>
+        <select id="trace-scenario" value={scenarioIndex} onChange={(event) => {
+          setPlaying(false);
+          setScenarioIndex(Number(event.target.value));
+          setStep(0);
+        }}>
+          {scenarios.map(({ route }, index) => <option key={route} value={index}>{route}</option>)}
+        </select>
+        <span className="trace-counter" aria-hidden="true">{step + 1} / {path.length}</span>
+      </div>
+      <div className="trace-board" data-stage={selected} data-step={step} data-playing={playing}>
         <div className="trace-circuit" aria-hidden="true">
           <i className="circuit-top" /><i className="circuit-right" /><i className="circuit-bottom" />
           <i className="circuit-left" /><i className="circuit-upper-right" />
@@ -48,16 +98,20 @@ export default function RequestTrace() {
         <div className="trace-wire trace-wire-first" aria-hidden="true"><i /><b /><em /></div>
         <div className="trace-wire trace-wire-second" aria-hidden="true"><i /><b /><em /></div>
         {stages.map(({ name, tech, icon: Icon }, index) => (
-          <button className="trace-node" type="button" key={name} data-node={index} aria-pressed={selected === index} onClick={() => { setPlaying(false); setSelected(index); }}>
+          <button className="trace-node" type="button" key={name} data-node={index} aria-pressed={selected === index} onClick={() => {
+            setPlaying(false);
+            setStep(index);
+          }}>
             <span className="trace-node-icon"><Icon size={21} /></span>
             <span><strong>{name}</strong><small>{tech}</small></span>
           </button>
         ))}
-        <span className="trace-annotation trace-request" aria-hidden="true">REQUEST</span>
-        <span className="trace-annotation trace-query" aria-hidden="true">QUERY</span>
+        <span className="trace-annotation trace-request" aria-hidden="true">{step > 2 ? "RESPONSE" : "REQUEST"}</span>
+        <span className="trace-annotation trace-query" aria-hidden="true">{step > 1 ? "RESULT" : "QUERY"}</span>
       </div>
+      <div className="trace-progress" aria-hidden="true"><div style={{ "--trace-progress": (step + 1) / path.length } as CSSProperties} /></div>
       <div className="trace-footer">
-        <p aria-live="polite">{stages[selected].detail}</p>
+        <p aria-live="polite">{complete && <strong>{scenario.status} · </strong>}{scenario.steps[step]}</p>
         <button type="button" className="trace-play" disabled={playing} onClick={runTrace}><Play size={14} />{playing ? "Tracing…" : "Run trace"}</button>
       </div>
     </section>

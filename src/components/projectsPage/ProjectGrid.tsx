@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { projects } from "@/data/projects";
 import ProjectCard from "./ProjectCard";
+import ScrollReveal from "@/components/ScrollReveal";
 
 export default function ProjectGrid() {
   const [query, setQuery] = useState("");
@@ -22,7 +23,11 @@ export default function ProjectGrid() {
         <p role="status">{matches.length} {matches.length === 1 ? "project" : "projects"}</p>
       </div>
       {matches.length > 0 ? (
-        <div className="project-grid">{matches.map((project) => <ProjectCard key={project.name} project={project} />)}</div>
+        <div className="project-grid">
+          {matches.map((project, index) => (
+            <ScrollReveal key={project.name} order={index % 3}><ProjectCard project={project} /></ScrollReveal>
+          ))}
+        </div>
       ) : <p className="empty-state">No matching projects. Try a different search.</p>}
     </>
   );

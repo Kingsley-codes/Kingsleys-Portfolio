@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Database, Monitor, Server } from "lucide-react";
 import { projects } from "@/data/projects";
+import ScrollReveal from "@/components/ScrollReveal";
 
 type PageProps = { params: Promise<{ name: string }> };
 
@@ -44,9 +45,11 @@ export default async function ProjectPage({ params }: PageProps) {
           {project.links.source && <a className="button button-outline" href={project.links.source}>Source code <ArrowUpRight size={17} /></a>}
         </div>
       </header>
-      <div className="case-image">
-        <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1240px) 100vw, 1200px" priority />
-      </div>
+      <ScrollReveal>
+        <div className="case-image">
+          <Image src={project.heroImage} alt={`Screenshot of ${project.title}`} fill sizes="(max-width: 1240px) 100vw, 1200px" priority />
+        </div>
+      </ScrollReveal>
       <dl className="case-meta">
         <div><dt>Role</dt><dd>{project.meta.role}</dd></div>
         <div><dt>Duration</dt><dd>{project.meta.duration}</dd></div>
@@ -54,13 +57,13 @@ export default async function ProjectPage({ params }: PageProps) {
       </dl>
       <section className="section-space case-architecture">
         <div className="section-heading"><div><p className="eyebrow"><span /> Architecture</p><h2>How it&apos;s built.</h2></div></div>
-        <ol className="skill-graph">
-          {layers.map(({ title, tech, icon: Icon }) => (
-            <li className="skill-node" key={title}>
+        <ol className="skill-graph skill-graph-animated">
+          {layers.map(({ title, tech, icon: Icon }, index) => (
+            <ScrollReveal className="skill-node" as="li" key={title} order={index}>
               <span className="trace-node-icon"><Icon size={21} /></span>
               <h3>{title}</h3>
               <p>{tech}</p>
-            </li>
+            </ScrollReveal>
           ))}
         </ol>
         {integrations.length > 0 && <div className="case-integrations"><h3>Integrations</h3><ul className="tech-tags">{integrations.map((tech) => <li key={tech}>{tech}</li>)}</ul></div>}

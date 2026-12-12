@@ -1,3 +1,5 @@
+import ScrollReveal from "@/components/ScrollReveal";
+
 interface Milestone {
   year: string;
   title: string;
@@ -56,13 +58,13 @@ export default function Timeline() {
       <h2 id="timeline-title">Career milestones.</h2>
       <ol>
         {milestones.map(({ year, title, company, description }) => (
-          <li key={company}>
+          <ScrollReveal as="li" key={company} className="timeline-entry" direction="right">
             <p className="timeline-time">{year}</p>
             <div>
               <h3>{title} · {company}</h3>
               <p>{description}</p>
             </div>
-          </li>
+          </ScrollReveal>
         ))}
       </ol>
     </section>

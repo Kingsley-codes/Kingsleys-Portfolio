@@ -1,4 +1,5 @@
 import { Database, Monitor, Server, UsersRound } from "lucide-react";
+import ScrollReveal from "@/components/ScrollReveal";
 
 const layers = [
   { title: "Interface", icon: Monitor, tools: ["Next.js", "React", "TypeScript", "Tailwind CSS"], description: "Accessible interfaces and responsive layouts." },
@@ -9,20 +10,22 @@ const layers = [
 export default function SkillsGrid() {
   return (
     <section id="skills" className="skills-section">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow"><span /> Skills</p>
-          <h2>How my stack fits together.</h2>
+      <ScrollReveal direction="left">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow"><span /> Skills</p>
+            <h2>How my stack fits together.</h2>
+          </div>
         </div>
-      </div>
-      <ol className="skill-graph">
-        {layers.map(({ title, icon: Icon, tools, description }) => (
-          <li key={title} className="skill-node">
+      </ScrollReveal>
+      <ol className="skill-graph skill-graph-animated">
+        {layers.map(({ title, icon: Icon, tools, description }, index) => (
+          <ScrollReveal as="li" key={title} className="skill-node" order={index}>
             <span className="trace-node-icon"><Icon size={22} /></span>
             <h3>{title}</h3>
             <p>{description}</p>
             <ul className="tech-tags">{tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-          </li>
+          </ScrollReveal>
         ))}
       </ol>
       <p className="skills-team"><UsersRound size={18} /> I also lead teams, mentor developers, and review code.</p>
