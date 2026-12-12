@@ -10,11 +10,13 @@ export default function HeroMotion({ copy, graph }: { copy: ReactNode; graph: Re
   const copyX = useTransform(scrollY, split, compact ? [0, 0, -44, -86, -86] : [0, 0, -85, -190, -230]);
   const copyRotation = useTransform(scrollY, split, compact ? [0, 0, -5, -10, -10] : [0, 0, -4, -9, -11]);
   const copyOpacity = useTransform(scrollY, [0, 100, 465], [1, 1, 0.21]);
-  const graphX = useTransform(scrollY, split, compact ? [0, 0, 36, 0, 0] : [0, 0, 84, 158, 225]);
-  const graphY = useTransform(scrollY, split, compact ? [0, 0, -24, 0, 0] : [0, 0, 47, 74, 95]);
-  const graphRotation = useTransform(scrollY, split, compact ? [0, 0, 5, 0, 0] : [0, 0, 4, 7, 9]);
-  const graphScale = useTransform(scrollY, split, compact ? [1, 1, 0.88, 1, 1] : [1, 1, 0.93, 0.78, 0.68]);
-  const graphOpacity = useTransform(scrollY, [0, 150, 570], compact ? [1, 1, 1] : [1, 1, 0.3]);
+  const graphX = useTransform(scrollY, split, compact
+    ? ["0vw", "0vw", "9vw", "38vw", "115vw"]
+    : ["0px", "0px", "84px", "158px", "225px"]);
+  const graphY = useTransform(scrollY, split, compact ? [0, 0, -24, -46, -68] : [0, 0, 47, 74, 95]);
+  const graphRotation = useTransform(scrollY, split, compact ? [0, 0, 5, 8, 10] : [0, 0, 4, 7, 9]);
+  const graphScale = useTransform(scrollY, split, compact ? [1, 1, 0.88, 0.79, 0.72] : [1, 1, 0.93, 0.78, 0.68]);
+  const graphOpacity = useTransform(scrollY, [0, 150, compact ? 580 : 570], [1, 1, compact ? 0.55 : 0.3]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 735px)");
